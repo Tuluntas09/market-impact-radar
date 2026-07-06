@@ -1,0 +1,13 @@
+import { access,readFile } from "node:fs/promises";
+const root=new URL("../../",import.meta.url);
+const read=(path)=>readFile(new URL(path,root),"utf8");
+const [readme,demo,presentation,guide]=await Promise.all([read("README.md"),read("docs/DEMO_SCRIPT.md"),read("docs/PRESENTATION_NOTES.md"),read("docs/SCREENSHOT_GUIDE.md")]);
+const features=["Radar","Watchlist","Impact Map","Provider Readiness","Alert Preview","Asset Detail","Fixture ingestion","Offline fixture fallback"];
+const missing=features.filter((feature)=>!readme.toLowerCase().includes(feature.toLowerCase()));
+const paths=["radar-mobile.png","watchlist-mobile.png","impact-map-mobile.png","asset-detail-mobile.png","alert-preview-mobile.png","provider-readiness-mobile.png","offline-fallback-mobile.png"];
+const missingPaths=paths.filter((name)=>!guide.includes(`docs/assets/${name}`));
+if(missing.length) throw new Error(`README missing features: ${missing.join(", ")}`);
+if(missingPaths.length) throw new Error(`Screenshot guide missing paths: ${missingPaths.join(", ")}`);
+if(!demo.toLowerCase().includes("offline fallback")||!presentation.toLowerCase().includes("fixture-only execution")) throw new Error("Demo documentation is missing local-state boundaries.");
+for(const name of paths) await access(new URL(`docs/assets/${name}`,root));
+console.log("Portfolio README, demo documentation, and screenshot paths check passed.");

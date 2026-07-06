@@ -1,0 +1,9 @@
+export default function WatchlistView({assets,watchlist,onToggle,onOpenAsset}) {
+  const selectedAssets=assets.filter((asset) => watchlist.has(asset.symbol));
+  return <section className="view-panel" aria-labelledby="watchlist-title">
+    <div className="page-intro"><div><p>Stored in this browser</p><h1 id="watchlist-title">Watchlist</h1></div><span className="count-badge">{watchlist.size} tracked</span></div>
+    <p className="lede">Track assets to highlight their potentially related news. Tracking is descriptive only.</p>
+    <div className="tracked-panel"><div className="section-label">Tracked assets</div>{selectedAssets.length ? <div className="selected-chips">{selectedAssets.map((asset) => <button key={asset.symbol} type="button" onClick={() => onOpenAsset(asset.symbol)}>{asset.name}<span>{asset.symbol}</span></button>)}</div> : <p className="empty-copy">No assets tracked yet. Choose assets below to highlight related fixture news.</p>}</div>
+    <div className="asset-directory"><div className="section-label">All available assets</div>{assets.map((asset) => {const selected=watchlist.has(asset.symbol);return <article key={asset.symbol} className={selected ? "selected" : ""}><button type="button" className="asset-directory-main" onClick={() => onOpenAsset(asset.symbol)}><span><strong>{asset.name}</strong><small>{asset.symbol} · {asset.asset_type.replace("_"," ")}</small></span><b>Asset Detail</b></button><button type="button" className="asset-directory-toggle" aria-pressed={selected} onClick={() => onToggle(asset.symbol)}>{selected ? "Remove" : "Track"}</button></article>;})}</div>
+  </section>;
+}
